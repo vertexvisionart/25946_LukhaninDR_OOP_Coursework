@@ -1,0 +1,17 @@
+/build*/
+/cmake-build*/
+/out/
+.cache/
+.idea/
+.vscode/
+*.o
+*.exe
+*.a
+*.so
+*.user
+compile_commands.json
+
+*.sqlite
+*.sqlite-*
+*.db
+*.db-*
