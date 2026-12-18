@@ -1,20 +1,14 @@
 #include "client.h"
 
-Client::Client(const std::string& code) : pin(code) {}
-
-bool Client::checkPin(const std::string& code) const {
-    return pin == code;
-}
-
 int Client::getBalance() const {
     return balance;
 }
 
-const std::vector<int>& Client::getHistory() const {
+const std::vector<Entry>& Client::getHistory() const {
     return history;
 }
 
-bool Client::apply(const Operation& operation, int amount) {
+bool Client::apply(const Operation& operation, int amount, int otherCard) {
     if (amount <= 0 || amount > 100000)
         return false;
 
@@ -23,7 +17,7 @@ bool Client::apply(const Operation& operation, int amount) {
     if (newBalance < 0 || newBalance > 1000000)
         return false;
 
-    history.push_back(delta);
+    history.push_back({delta, otherCard});
     balance = newBalance;
     return true;
 }

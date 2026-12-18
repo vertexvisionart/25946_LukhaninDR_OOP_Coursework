@@ -1,33 +1,29 @@
 #include "client.h"
 #include <gtest/gtest.h>
 
-TEST(Client, Pin) {
-    Client a("0123");
-    EXPECT_TRUE(a.checkPin("0123"));
-    EXPECT_FALSE(a.checkPin("123"));
-    EXPECT_FALSE(a.checkPin("9999"));
-}
-
 TEST(Client, History) {
-    Client a("1234");
+    Client a;
     Deposit deposit;
     Withdrawal withdrawal;
     EXPECT_TRUE(a.apply(deposit, 500));
     EXPECT_TRUE(a.apply(withdrawal, 100));
     EXPECT_FALSE(a.apply(withdrawal, 500));
     EXPECT_EQ(a.getBalance(), 400);
-    EXPECT_EQ(a.getHistory(), (std::vector<int>{500, -100}));
+    ASSERT_EQ(a.getHistory().size(), 2u);
+    EXPECT_EQ(a.getHistory()[0].amount, 500);
+    EXPECT_EQ(a.getHistory()[1].amount, -100);
+    EXPECT_EQ(a.getHistory()[1].otherCard, 0);
 }
 
 TEST(Client, WithdrawAll) {
-    Client a("1234");
+    Client a;
     EXPECT_TRUE(a.apply(Deposit(), 100));
     EXPECT_TRUE(a.apply(Withdrawal(), 100));
     EXPECT_EQ(a.getBalance(), 0);
 }
 
 TEST(Client, InvalidAmount) {
-    Client a("1234");
+    Client a;
     EXPECT_FALSE(a.apply(Withdrawal(), -100));
     EXPECT_FALSE(a.apply(Deposit(), 0));
     EXPECT_FALSE(a.apply(Deposit(), 100001));
@@ -35,15 +31,15 @@ TEST(Client, InvalidAmount) {
 }
 
 TEST(Client, SeparateAccounts) {
-    Client a("1234");
-    Client b("4321");
+    Client a;
+    Client b;
     a.apply(Deposit(), 300);
     EXPECT_EQ(b.getBalance(), 0);
     EXPECT_TRUE(b.getHistory().empty());
 }
 
 TEST(Client, BalanceLimit) {
-    Client a("1234");
+    Client a;
     for (int i = 0; i < 10; ++i)
         EXPECT_TRUE(a.apply(Deposit(), 100000));
     EXPECT_FALSE(a.apply(Deposit(), 1));

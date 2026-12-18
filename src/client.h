@@ -1,6 +1,5 @@
 #pragma once
 
-#include <string>
 #include <vector>
 
 /// @brief Операция по счёту.
@@ -27,34 +26,26 @@ public:
     int change(int amount) const override { return -amount; }
 };
 
-/// @brief Счёт клиента с ПИН-кодом и историей операций.
-/// При создании счёта баланс равен нулю, история пуста.
+/// Запись в истории счёта.
+struct Entry {
+    int amount;    ///< Изменение баланса со знаком.
+    int otherCard; ///< Номер второй карты или 0 для операций с наличными.
+};
+
+/// Счёт с балансом в целых рублях и историей успешных операций.
 class Client {
 private:
-    std::string pin;
     int balance = 0;
-    std::vector<int> history;
+    std::vector<Entry> history;
 
 public:
-    /// @brief Создаёт счёт.
-    /// @param code ПИН-код карты. Строка сохраняет ведущие нули.
-    Client(const std::string& code);
-    /// @brief Проверяет ПИН-код.
-    /// @param code Код, введённый пользователем.
-    /// @return true, если код совпадает с ПИН-кодом карты.
-    bool checkPin(const std::string& code) const;
-    /// @return Текущий баланс в рублях.
+    /// Текущий баланс.
     int getBalance() const;
-    /// @return История успешных операций от первой к последней.
-    /// Пополнения записаны со знаком плюс, снятия со знаком минус.
-    const std::vector<int>& getHistory() const;
+    /// Журнал от первой операции до последней.
+    const std::vector<Entry>& getHistory() const;
 
-    /// @brief Проводит операцию и записывает изменение баланса в историю.
-    /// @param operation Пополнение или снятие.
-    /// @param amount Сумма от 1 до 100 000 рублей включительно.
-    /// @retval true Операция выполнена.
-    /// @retval false Сумма вне допустимого диапазона или баланс после операции
-    /// вышел бы за пределы от 0 до 1 000 000 рублей.
-    /// @post При отказе баланс и история остаются прежними.
-    bool apply(const Operation& operation, int amount);
+    /// Применяет операцию на сумму от 1 до 100 000 рублей.
+    /// При переводе otherCard содержит номер второй карты.
+    /// При выходе за пределы баланса 0–1 000 000 счёт остаётся без изменений.
+    bool apply(const Operation& operation, int amount, int otherCard = 0);
 };

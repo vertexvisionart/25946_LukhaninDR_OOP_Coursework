@@ -1,38 +1,52 @@
 #pragma once
 
-#include "client.h"
+#include "session.h"
 #include <QComboBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QPushButton>
 #include <QSpinBox>
 #include <QStackedWidget>
+#include <QTimer>
 
-/// @brief Главное окно банкомата.
-/// После проверки ПИН-кода окно показывает баланс и историю выбранной карты.
-/// При выходе пользователь возвращается к выбору карты. Данные обоих счетов
-/// сохраняются до закрытия окна.
+/// Окно входа и работы со счётом. При запуске требуется повторный вход.
 class Window : public QStackedWidget {
 private:
-    Client clients[2] = {Client("1234"), Client("4321")};
-    int current = -1;
+    Session session;
+    QString filePath;
+    int current = 0;
     Deposit deposit;
     Withdrawal withdrawal;
 
     QComboBox* card;
     QLineEdit* pin;
+    QPushButton* enter;
     QLabel* loginError;
+    QTimer timer;
+    QLineEdit* newName;
+    QLineEdit* newPin;
+    QLabel* createError;
+    QComboBox* recipient;
+    QPushButton* send;
+    QLabel* owner;
     QLabel* balance;
     QSpinBox* amount;
     QLabel* message;
+    QLabel* historyTitle;
     QListWidget* history;
 
+    void createCard();
+    void refreshCards(int selected);
     void login();
+    void transfer();
+    void finishOperation(Session& next);
+    void updateLogin();
     void logout();
     void perform(const Operation& operation);
     void showAccount();
 
 public:
-    /// Создаёт страницы входа и работы со счётом и показывает форму входа.
-    Window();
+    /// Загружает данные из файла и открывает страницу входа.
+    explicit Window(const QString& path);
 };
